@@ -1,21 +1,28 @@
 import express from "express";
-import cors from "cors"
-import cookieParser from "cookie-parser"
+import cors from "cors";
+import cookieParser from "cookie-parser";
 
-export  const app = express();
+export const app = express();
 
-app.use(cors({
-  origin: "http://localhost:5173",  // your React app's URL
-  credentials: true                 // 👈 allow cookies to be sent
-}));
+// Debug middleware to log every request
+app.use((req, res, next) => {
+  console.log(`[DEBUG] ${req.method} ${req.originalUrl}`);
+  next();
+});
 
-app.use(express.json({limit:"100kb"}))
-app.use(express.static("public"))
-app.use(express.urlencoded({extended:true}))
-app.use(cookieParser())
+app.use(
+  cors({
+    origin: "http://localhost:5173", // your React app's URL
+    credentials: true, // 👈 allow cookies to be sent
+  })
+);
 
+app.use(express.json({ limit: "100kb" }));
+app.use(express.static("public"));
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-//routes import 
+//routes import
 import directorRouter from "./routes/director.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import admissionRouter from "./routes/admission.routes.js";
@@ -27,19 +34,14 @@ import examScheduleRouter from "./routes/exams.routes.js";
 import examResultRouter from "./routes/examResult.routes.js";
 import feeStructureRouter from "./routes/feeStructure.routes.js";
 
-
-
 //routes decleration
-app.use("/api/auth/v1/director/",directorRouter);
-app.use("/api/auth/v1/",authRouter);
-app.use("/api/library/v1",libraryRouter);
-app.use("/api/admission/v1/",admissionRouter);
-app.use("/api/hostel/v1/",hostelRouter);
-app.use("/api/student/v1/",studentRouter);
-app.use("/api/teacher/v1/",teacherRouter);
-app.use("/api/examSchedule/v1/",examScheduleRouter);
-app.use("/api/examsResult/v1/",examResultRouter);
-app.use("/api/feeStructure/v1/",feeStructureRouter);
-
-
-
+app.use("/api/auth/v1/director/", directorRouter);
+app.use("/api/auth/v1/", authRouter);
+app.use("/api/library/v1", libraryRouter);
+app.use("/api/admission/v1/", admissionRouter);
+app.use("/api/hostel/v1/", hostelRouter);
+app.use("/api/student/v1/", studentRouter);
+app.use("/api/teacher/v1/", teacherRouter);
+app.use("/api/examSchedule/v1/", examScheduleRouter);
+app.use("/api/examsResult/v1/", examResultRouter);
+app.use("/api/feeStructure/v1/", feeStructureRouter);

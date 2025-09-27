@@ -3,25 +3,23 @@ import mongoose from "mongoose";
 //  Base Schema (common fields for all roles)
 const BaseSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    phone: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
-    address: { type: String, required: true },
+    name: { type: String },
+    phone: { type: String },
+    email: { type: String, unique: true },
+    address: { type: String },
     password: { type: String, default: null },
-    city: { type: String, required: true },
-    state: { type: String, required: true },
+    city: { type: String },
+    state: { type: String },
     service: { type: Boolean, default: true },
     role: {
       type: String,
-      required: true,
       enum: ["director", "teacher", "student"],
     },
     gender: {
       type: String,
-      required: true,
       enum: ["male", "female", "others"],
     },
-    dob: { type: Date, required: true },
+    dob: { type: Date },
 
     // login otp fields
     otp: { type: String, default: null },
@@ -38,7 +36,6 @@ const BaseSchema = new mongoose.Schema(
   }
 );
 
-
 //  Base User Model
 const User = mongoose.model(
   process.env.MONGODB_USER_COLLECTION || "users",
@@ -47,12 +44,28 @@ const User = mongoose.model(
 
 //  Director Schema
 const DirectorSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  phone: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  address: { type: String, required: true },
+  city: { type: String, required: true },
+  state: { type: String, required: true },
+  gender: { type: String, required: true, enum: ["male", "female", "others"] },
+  dob: { type: Date, required: true },
   graduation: { type: String, required: true },
   postGraduation: { type: String, default: null },
 });
 
 //  Teacher Schema
 const TeacherSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  phone: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  address: { type: String, required: true },
+  city: { type: String, required: true },
+  state: { type: String, required: true },
+  gender: { type: String, required: true, enum: ["male", "female", "others"] },
+  dob: { type: Date, required: true },
   id: { type: String, required: true },
   zipCode: { type: String, required: true },
   graduation: { type: String, required: true },
@@ -63,23 +76,26 @@ const TeacherSchema = new mongoose.Schema({
   experience: { type: String, required: true },
   photo: { type: String, required: true },
   aadharCard: { type: String, required: true },
-  tenthMarksheet: { type: String, required: true },   // Cloudinary URL
+  tenthMarksheet: { type: String, required: true }, // Cloudinary URL
   twelfthMarksheet: { type: String, required: true }, // Cloudinary URL
-  graduationMarksheet: { type: String, required: true },   // Cloudinary URL
+  graduationMarksheet: { type: String, required: true }, // Cloudinary URL
   postGraduationMarksheet: { type: String, required: true }, // Cloudinary URL
-
 });
 
 //  Student Schema
 const StudentSchema = new mongoose.Schema({
-  course: { type: String, required: true },
-  department: { type: String, required: true },
-  rollNo: { type: String, required: true, unique: true },
-  yearOfEnrollment: { type: String, required: true },
-  fatherName: { type: String, required: true },
-  fatherPhoneNumber: { type: String, required: true },
-  motherName: { type: String, required: true },
-  aadharNumber: { type: String, required: true, unique: true },
+  // Only keep minimal fields for admission request
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  phone: { type: String, required: true },
+  dob: { type: Date, required: true },
+  address: { type: String, required: true },
+  city: { type: String, required: true },
+  state: { type: String, required: true },
+  gender: { type: String, required: true, enum: ["male", "female", "others"] },
+  previousSchool: { type: String },
+  parentName: { type: String, required: true },
+  parentContact: { type: String, required: true },
 
   // Admission Status
   admissionStatus: {
@@ -87,53 +103,7 @@ const StudentSchema = new mongoose.Schema({
     enum: ["pending", "approved", "rejected"],
     default: "pending",
   },
-
-  // Admission Documents
-  admissionDocs: {
-    tenthMarksheet: { type: String, required: true },   // Cloudinary URL
-    twelfthMarksheet: { type: String, required: true }, // Cloudinary URL
-    photo: { type: String, required: true },
-    signature: { type: String, required: true },
-    casteCertificate: { type: String, default: null },  // optional
-    ewsCertificate: { type: String, default: null },    // optional
-    domicile: { type: String, default: null },          // optional
-    sportsCertificate: { type: String, default: null }, // optional
-    aadharCard: { type: String, required: true },
-  },
-
-  // Fee Records
-  fees: [
-    {
-      amount: { type: Number, required: true },
-      date: { type: Date, default: Date.now },
-      mode: { type: String, enum: ["cash", "online", "cheque"], required: true },
-      receiptId: { type: String, required: true },
-      status: { type: String, enum: ["paid", "pending"], default: "pending" },
-    },
-  ],
-
-  // Hostel Allocation
-  hostel: {
-    hostelName: { type: String, default: null },
-    roomNumber: { type: String, default: null },
-    isAllocated: { type: Boolean, default: false },
-  },
-
-  // Examination Records
-  exams: [
-    {
-      subject: { type: String, required: true },
-      marks: { type: Number, required: true },
-      grade: { type: String, default: null },
-      semester: { type: String, required: true },
-    },
-  ],
 });
-
-
-
-
-
 
 //  Discriminators
 const Director = User.discriminator("director", DirectorSchema);
